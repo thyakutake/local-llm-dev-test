@@ -8,3 +8,19 @@ if [[ "$actual" != 'Hello, Ada!' ]]; then
     exit 1
 fi
 printf '%s\n' 'Named greeting passed.'
+
+# Test for empty input
+actual=$(bash "$directory/format.sh")
+if [[ "$actual" != 'Hello, stranger!' ]]; then
+    printf 'Expected greeting for empty input; got <%s>\n' "$actual" >&2
+    exit 1
+fi
+printf '%s\n' 'Empty input test passed.'
+
+# Test for empty string input
+actual=$(bash "$directory/format.sh" "")
+if [[ "$actual" != 'Hello, stranger!' ]]; then
+    printf 'Expected greeting for empty string; got <%s>\n' "$actual" >&2
+    exit 1
+fi
+printf '%s\n' 'Empty string test passed.'

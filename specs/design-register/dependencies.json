@@ -1,0 +1,176 @@
+{
+  "allowed_targets": {
+    "screen": [
+      "batch",
+      "api"
+    ],
+    "batch": [
+      "batch",
+      "api",
+      "table"
+    ],
+    "api": [
+      "api",
+      "table"
+    ],
+    "table": []
+  },
+  "table_modes": [
+    "read",
+    "write",
+    "both"
+  ],
+  "items": [
+    {
+      "id": 1,
+      "type": "screen",
+      "name": "伝票一覧",
+      "subdomain": "伝票"
+    },
+    {
+      "id": 2,
+      "type": "api",
+      "name": "伝票検索",
+      "subdomain": "伝票"
+    },
+    {
+      "id": 3,
+      "type": "api",
+      "name": "伝票更新",
+      "subdomain": "伝票"
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "name": "伝票",
+      "subdomain": "データ管理"
+    },
+    {
+      "id": 5,
+      "type": "batch",
+      "name": "伝票集計",
+      "subdomain": "集計"
+    },
+    {
+      "id": 6,
+      "type": "api",
+      "name": "伝票照会",
+      "subdomain": "共通"
+    }
+  ],
+  "edges": [
+    {
+      "source": 1,
+      "target": 2
+    },
+    {
+      "source": 1,
+      "target": 3
+    },
+    {
+      "source": 2,
+      "target": 4,
+      "mode": "read"
+    },
+    {
+      "source": 3,
+      "target": 4,
+      "mode": "write"
+    },
+    {
+      "source": 5,
+      "target": 4,
+      "mode": "both"
+    },
+    {
+      "source": 1,
+      "target": 5
+    },
+    {
+      "source": 2,
+      "target": 6
+    },
+    {
+      "source": 6,
+      "target": 4,
+      "mode": "read"
+    }
+  ],
+  "cases": {
+    "DR-008": {
+      "read": [
+        1,
+        2,
+        4
+      ],
+      "write": [
+        1,
+        3,
+        4
+      ],
+      "both": [
+        5,
+        4
+      ]
+    },
+    "DR-009": {
+      "forbidden": [
+        1,
+        4
+      ],
+      "allowed": [
+        5,
+        4
+      ]
+    },
+    "DR-010": {
+      "path": [
+        1,
+        2,
+        6,
+        4
+      ]
+    },
+    "DR-011": {
+      "direct": [
+        5,
+        4
+      ],
+      "indirect": [
+        1,
+        5,
+        4
+      ]
+    },
+    "DR-012": {
+      "change": {
+        "source": 6,
+        "target": 4,
+        "mode": "write"
+      },
+      "affected": [
+        1,
+        2,
+        6
+      ]
+    },
+    "DR-018": {
+      "add": {
+        "source": 6,
+        "target": 2
+      },
+      "cycle": [
+        1,
+        2,
+        6,
+        2
+      ],
+      "reachable": [
+        1,
+        2,
+        6,
+        4
+      ]
+    }
+  }
+}

@@ -1,3 +1,3 @@
 apiImage: local-design-register:trial
-webImage: local-design-register-web:trial
+webImage: local-design-register-web:trial-2
 databaseHost: register-db

@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import secrets
+import sys
 import subprocess
 import time
 import urllib.error
@@ -70,6 +71,45 @@ def check():
     print("API integration checks passed")
 
 
+def check_fixture(fixture, plan):
+    """Use the local tester's proposed paths against a fresh API and database."""
+    groups = {}
+    ids = {}
+    for item in fixture["items"]:
+        name = item["subdomain"]
+        if name not in groups:
+            groups[name] = next(x["id"] for x in request("subdomain", name=name)["subdomains"]
+                                if x["name"] == name)
+        rows = request("item", kind=item["type"], name=item["name"], subdomain=groups[name])["items"]
+        ids[item["id"]] = next(x["id"] for x in rows if x["name"] == item["name"] and x["kind"] == item["type"])
+    def edge(value):
+        request("edge", source=ids[value["source"]], target=ids[value["target"]], mode=value.get("mode"))
+    for value in fixture["edges"]:
+        edge(value)
+    def check_path(key, mode, cycle=False):
+        expected = [ids[i] for i in plan[key]]
+        assert any(x["ids"] == expected and x["mode"] == mode and x["cycle"] == cycle
+                   for x in paths(expected[0])), key
+    for key, mode in (("read","read"), ("write","write"), ("both","both"),
+                      ("multi","read"), ("direct","both"), ("indirect","both")):
+        check_path(key, mode)
+    print("DR-008, DR-010, DR-011: API checks passed")
+    cases = fixture["cases"]
+    src, dest = cases["DR-009"]["forbidden"]
+    request("edge", 400, source=ids[src], target=ids[dest], mode="read")
+    print("DR-009: API check passed")
+    edge(cases["DR-018"]["add"])
+    check_path("cycle", None, True)
+    check_path("reachable", "read")
+    print("DR-018: API check passed")
+    change = cases["DR-012"]["change"]
+    edge(change)
+    for source in cases["DR-012"]["affected"]:
+        assert any(x["ids"][-2:] == [ids[change["source"]], ids[change["target"]]]
+                   and x["mode"] == change["mode"] for x in paths(ids[source]))
+    print("DR-012: API check passed")
+
+
 if __name__ == "__main__":
     docker("network", "create", network)
     try:
@@ -94,7 +134,10 @@ if __name__ == "__main__":
                 break
             except (urllib.error.URLError, ConnectionError):
                 time.sleep(1)
-        check()
+        if len(sys.argv) == 3:
+            check_fixture(*(json.loads(Path(name).read_text()) for name in sys.argv[1:]))
+        else:
+            check()
     finally:
         for container in reversed(containers):
             docker("rm", "-fv", container)

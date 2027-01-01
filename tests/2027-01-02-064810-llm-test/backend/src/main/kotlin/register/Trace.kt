@@ -24,7 +24,7 @@ fun trace(start:Int, edges:List<Edge>):List<PathResult> {
         newVisited.add(current)
         for (edge in nextEdges) {
             val newMode = if (currentMode == null) edge.mode else (currentMode + "," + (edge.mode ?: ""))
-            dfs(edge.target, path + current, newVisited, isCycle || edge.mode != null, newMode)
+            dfs(edge.target, path + current, newVisited, isCycle || current == edge.target, newMode)
         }
     }
 
@@ -35,7 +35,7 @@ fun trace(start:Int, edges:List<Edge>):List<PathResult> {
         result.add(PathResult(listOf(start), null, false))
     } else {
         for (edge in startEdges) {
-            dfs(edge.target, listOf(start), mutableSetOf(), edge.mode != null, edge.mode)
+            dfs(edge.target, listOf(start), mutableSetOf(), false, edge.mode)
         }
     }
 

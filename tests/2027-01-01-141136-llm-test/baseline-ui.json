@@ -1,0 +1,90 @@
+{
+  "unit": "ms",
+  "warmups": 3,
+  "samples": [
+    {
+      "display": 165.61200000000008,
+      "computation": 0.049917
+    },
+    {
+      "display": 162.79666700000007,
+      "computation": 0.05525
+    },
+    {
+      "display": 162.2867080000001,
+      "computation": 0.045667
+    },
+    {
+      "display": 161.19562499999984,
+      "computation": 0.054791
+    },
+    {
+      "display": 162.51041699999996,
+      "computation": 0.143792
+    },
+    {
+      "display": 161.3739999999998,
+      "computation": 0.030541
+    },
+    {
+      "display": 163.46745800000008,
+      "computation": 0.050792
+    },
+    {
+      "display": 162.80245800000012,
+      "computation": 0.04775
+    },
+    {
+      "display": 162.26749999999993,
+      "computation": 0.048916
+    },
+    {
+      "display": 160.73491599999943,
+      "computation": 0.057833
+    },
+    {
+      "display": 178.6809170000006,
+      "computation": 0.055125
+    },
+    {
+      "display": 162.34754200000043,
+      "computation": 0.059458
+    },
+    {
+      "display": 162.05462500000067,
+      "computation": 0.057667
+    },
+    {
+      "display": 162.23154200000045,
+      "computation": 0.081583
+    },
+    {
+      "display": 163.574834,
+      "computation": 0.108958
+    },
+    {
+      "display": 162.39620800000012,
+      "computation": 0.131958
+    },
+    {
+      "display": 163.47020900000007,
+      "computation": 0.057209
+    },
+    {
+      "display": 161.05050000000028,
+      "computation": 0.088875
+    },
+    {
+      "display": 162.29833299999973,
+      "computation": 0.021584
+    },
+    {
+      "display": 163.22733299999982,
+      "computation": 0.045334
+    }
+  ],
+  "displayMedian": 162.37187500000027,
+  "computationMedian": 0.0551875,
+  "browser": "159.0.8154.113",
+  "method": "Playwright click on screen list from API list through two animation frames, server trace only"
+}

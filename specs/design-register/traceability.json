@@ -854,7 +854,13 @@
         ],
         "via": 6
       }
-    }
+    },
+    "excluded_edges": [
+      {
+        "source": 1,
+        "target": 6
+      }
+    ]
   },
   "allowed_targets": {
     "screen": [

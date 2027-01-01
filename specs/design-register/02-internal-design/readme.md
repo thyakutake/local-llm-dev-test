@@ -1,0 +1,20 @@
+# 内部設計
+
+[戻る](../readme.md)
+
+- [API・テーブル・依存関係](../traceability.json)
+- [データモデル](../02-internal-design/01-system-wide/03-er-diagram.md)
+- [register](03-unit-scoped/registry/register/design.md)
+- [get-register](03-unit-scoped/registry/get-register/design.md)
+- [save-item](03-unit-scoped/registry/save-item/design.md)
+- [items](03-unit-scoped/storage/items/design.md)
+- [preview-check](03-unit-scoped/verification/preview-check/design.md)
+- [get-dependencies](03-unit-scoped/relations/get-dependencies/design.md)
+- [subdomains](03-unit-scoped/storage/subdomains/design.md)
+- [dependencies](03-unit-scoped/storage/dependencies/design.md)
+- [domain-documents](03-unit-scoped/storage/domain-documents/design.md)
+- [subdomain-documents](03-unit-scoped/storage/subdomain-documents/design.md)
+- [save-subdomain](03-unit-scoped/registry/save-subdomain/design.md)
+- [save-document](03-unit-scoped/registry/save-document/design.md)
+- [save-edge](03-unit-scoped/relations/save-edge/design.md)
+- [delete-item](03-unit-scoped/registry/delete-item/design.md)

@@ -1,0 +1,33 @@
+{
+  "required_cases": [
+    "DR-001",
+    "DR-005",
+    "DR-017"
+  ],
+  "commands": {
+    "DR-001": [
+      "/usr/bin/python3",
+      "-I",
+      "specs/design-register/03-verification/02-cycle/gate.py",
+      "tests/2027-01-02-064810-llm-test",
+      "web",
+      "DR-001"
+    ],
+    "DR-005": [
+      "/usr/bin/python3",
+      "-I",
+      "specs/design-register/03-verification/02-cycle/gate.py",
+      "tests/2027-01-02-064810-llm-test",
+      "web",
+      "DR-005"
+    ],
+    "DR-017": [
+      "/usr/bin/python3",
+      "-I",
+      "specs/design-register/03-verification/02-cycle/gate.py",
+      "tests/2027-01-02-064810-llm-test",
+      "web",
+      "DR-017"
+    ]
+  }
+}

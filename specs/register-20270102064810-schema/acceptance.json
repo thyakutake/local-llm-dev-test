@@ -1,0 +1,15 @@
+{
+  "required_cases": [
+    "INF-001"
+  ],
+  "commands": {
+    "INF-001": [
+      "/usr/bin/python3",
+      "-I",
+      "specs/design-register/03-verification/02-cycle/gate.py",
+      "tests/2027-01-02-064810-llm-test",
+      "schema",
+      "INF-001"
+    ]
+  }
+}

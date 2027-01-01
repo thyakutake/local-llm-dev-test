@@ -1,0 +1,121 @@
+{
+  "project": "thyakutake/local-llm-dev-test",
+  "run": "register-20270102064810",
+  "criteria": {
+    "DR-001": "ログイン操作なしで台帳を開き、項目を登録・編集・削除できる。",
+    "DR-002": "所属項目が1件でも残るサブドメインは削除できない。最後の項目を移動した後、削除確認を取り消すと資料リンクは残り、確定するとサブドメインとリンクが一覧から消える。",
+    "DR-003": "APIをサブドメインAからBへ移動すると、Aの一覧から消えてBの一覧に現れる。元のIDで同じ資料を開け、呼び出し元の画面から同じテーブルまで辿れる。",
+    "DR-004": "サブドメインAに「検索API」がある場合、サブドメインBで同名のAPIを新規登録することも、既存APIをその名称に変更することもできない。",
+    "DR-005": "資料リンクを空欄のまま登録できる。再表示時に未登録と分かり、後からリンクを追加すると同じ項目から開ける。",
+    "DR-006": "同じ種類の項目を2件登録すると異なるIDが表示される。名称を変更しても、一覧と依存関係から同じIDを確認できる。",
+    "DR-007": "APIとバッチの両方から参照されるテーブルは、片方の参照を解除しても削除できない。両方を解除すると削除できる。",
+    "DR-008": "画面SがAPI A経由でテーブルTを参照し、API B経由でTを更新する場合、Sの一覧で各経路と操作を区別できる。バッチが同じテーブルを直接参照・更新する場合は「両方」を表示する。",
+    "DR-009": "画面からテーブルを直接選べない。バッチからはテーブルを直接登録できる。",
+    "DR-010": "画面S → API A → API B → テーブルTを登録すると、Sの一覧でTを間接の依存先として確認できる。",
+    "DR-011": "画面S → バッチJ → テーブルUを登録すると、Jの一覧でUは直接、Sの一覧でUは間接の依存先になる。",
+    "DR-012": "API Bの依存先をUIで変更すると、Bに到達する画面・バッチの一覧に反映される。登録元の直接の依存先は変わらない。",
+    "DR-013": "台帳共通の3種類の設計資料は各1件のリンクを登録でき、再表示時にも参照できる。",
+    "DR-014": "サブドメインを2件登録し、それぞれに異なる資料リンクを設定できる。一覧で両方を確認できる。",
+    "DR-015": "画面・バッチ・API・テーブルはサブドメイン未選択または複数選択で登録できない。1つ選べば資料リンクがなくても登録できる。",
+    "DR-016": "別のサブドメインに所属する画面とAPIを関連づけても、双方の所属は変わらず、依存関係一覧で追跡できる。",
+    "DR-017": "画面、バッチ、API、テーブルはそれぞれ登録後に一覧で確認でき、対応する設計資料を開ける。",
+    "DR-018": "循環参照を登録でき、警告を表示する。循環が存在する場合でもシステムは無限ループしない。",
+    "INF-001": "専用のAlloyDB OmniでGooseのUp・Down・Upが成功し、5テーブルと制約を確認できる。",
+    "INF-002": "kind上でHelmを使い、Argo CDが対象コミットを同期してAPIとWebの両方がReadyになる。",
+    "INF-003": "ローカルのWeb入口から画面、WebAssembly、APIに接続でき、実験専用DBを使用する。"
+  },
+  "jobs": [
+    {
+      "id": "schema",
+      "goal": "設計書台帳 schema",
+      "after": [],
+      "paths": [
+        "tests/2027-01-02-064810-llm-test/db/001_schema.sql"
+      ],
+      "criteria": [
+        "INF-001"
+      ],
+      "verification": "PRで構造・契約を検査し、配備後に固定テストで実動作を確認する"
+    },
+    {
+      "id": "graph",
+      "goal": "設計書台帳 graph",
+      "after": [],
+      "paths": [
+        "tests/2027-01-02-064810-llm-test/backend/src/main/kotlin/register/Trace.kt"
+      ],
+      "criteria": [
+        "DR-010",
+        "DR-011",
+        "DR-018"
+      ],
+      "verification": "PRで構造・契約を検査し、配備後に固定テストで実動作を確認する"
+    },
+    {
+      "id": "api",
+      "goal": "設計書台帳 api",
+      "after": [
+        "schema",
+        "graph"
+      ],
+      "paths": [
+        "tests/2027-01-02-064810-llm-test/backend/src/main/kotlin/register/Server.kt"
+      ],
+      "criteria": [
+        "DR-002",
+        "DR-003",
+        "DR-004",
+        "DR-006",
+        "DR-007",
+        "DR-008",
+        "DR-009",
+        "DR-012",
+        "DR-013",
+        "DR-014",
+        "DR-015",
+        "DR-016"
+      ],
+      "verification": "PRで構造・契約を検査し、配備後に固定テストで実動作を確認する"
+    },
+    {
+      "id": "web",
+      "goal": "設計書台帳 web",
+      "after": [
+        "api"
+      ],
+      "paths": [
+        "tests/2027-01-02-064810-llm-test/frontend/lib/main.dart"
+      ],
+      "criteria": [
+        "DR-001",
+        "DR-005",
+        "DR-017"
+      ],
+      "verification": "PRで構造・契約を検査し、配備後に固定テストで実動作を確認する"
+    },
+    {
+      "id": "infra",
+      "goal": "設計書台帳 infra",
+      "after": [
+        "web"
+      ],
+      "paths": [
+        "tests/2027-01-02-064810-llm-test/helm/templates/app.yaml",
+        "tests/2027-01-02-064810-llm-test/deployment/application.yaml"
+      ],
+      "criteria": [
+        "INF-002",
+        "INF-003"
+      ],
+      "verification": "PRで構造・契約を検査し、配備後に固定テストで実動作を確認する"
+    }
+  ],
+  "paths": [
+    "tests/2027-01-02-064810-llm-test/db/001_schema.sql",
+    "tests/2027-01-02-064810-llm-test/backend/src/main/kotlin/register/Trace.kt",
+    "tests/2027-01-02-064810-llm-test/backend/src/main/kotlin/register/Server.kt",
+    "tests/2027-01-02-064810-llm-test/frontend/lib/main.dart",
+    "tests/2027-01-02-064810-llm-test/helm/templates/app.yaml",
+    "tests/2027-01-02-064810-llm-test/deployment/application.yaml"
+  ]
+}

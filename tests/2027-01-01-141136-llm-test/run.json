@@ -1,0 +1,7 @@
+{
+  "project": "thyakutake/local-llm-dev-test",
+  "run": "2027-01-01-141136-llm-test",
+  "revision": "3f9fba407326dbc08d1d445a2cb1f19e4f0e4720",
+  "design": "specs/design-register/brief.md",
+  "decisions": ".workflow/decisions.json"
+}

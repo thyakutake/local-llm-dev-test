@@ -1,0 +1,45 @@
+{{- range $name, $image := dict "api" .Values.apiImage "web" .Values.webImage }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: register-{{ $name }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: register-{{ $name }}}
+  template:
+    metadata:
+      labels: {app: register-{{ $name }}}
+    spec:
+      containers:
+        - name: {{ $name }}
+          image: {{ $image }}
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: {{ if eq $name "api" }}/api/register{{ else }}/{{ end }}
+              port: 8080
+          {{- if eq $name "api" }}
+          env:
+            - name: JDBC_URL
+              value: jdbc:postgresql://{{ $.Values.databaseHost }}:5432/postgres
+            - name: DB_USER
+              value: postgres
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: register-db, key: password}
+          {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: register-{{ $name }}
+spec:
+  selector: {app: register-{{ $name }}}
+  ports:
+    - port: 8080
+      targetPort: 8080
+{{- end }}

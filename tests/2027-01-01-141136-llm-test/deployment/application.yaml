@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: design-register
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/thyakutake/local-llm-dev-test.git
+    targetRevision: main
+    path: tests/2027-01-01-141136-llm-test/helm
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: register
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true

@@ -1,0 +1,18 @@
+{
+  "required_cases": [
+    "named",
+    "empty"
+  ],
+  "commands": {
+    "named": [
+      "bash",
+      "specs/controller-smoke-004-greet/verify.sh",
+      "named"
+    ],
+    "empty": [
+      "bash",
+      "specs/controller-smoke-004-greet/verify.sh",
+      "empty"
+    ]
+  }
+}

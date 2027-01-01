@@ -1,0 +1,902 @@
+{
+  "domain": "design-register",
+  "subdomains": {
+    "registry": "台帳管理",
+    "relations": "依存管理",
+    "verification": "検証",
+    "storage": "永続化"
+  },
+  "items": [
+    {
+      "id": 1,
+      "type": "screen",
+      "unit": "register",
+      "name": "設計書台帳",
+      "subdomain": "registry",
+      "purpose": "画面から一覧、登録、変更、削除、依存先を操作する。",
+      "document": "02-internal-design/03-unit-scoped/registry/register/design.md",
+      "contract": {
+        "events": [
+          "一覧の初期表示",
+          "所属選択",
+          "新規登録",
+          "編集・移動",
+          "削除確認",
+          "依存先の登録・解除",
+          "経路表示"
+        ],
+        "fields": [
+          "ID（自動採番・読取専用）",
+          "種類",
+          "名称",
+          "所属（単一選択）",
+          "資料URL（任意）"
+        ],
+        "errors": [
+          "名称重複",
+          "所属未選択",
+          "参照中の削除",
+          "循環警告（保存可能）"
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "type": "api",
+      "unit": "get-register",
+      "name": "台帳取得",
+      "subdomain": "registry",
+      "purpose": "GET /api/register で台帳の状態を返す。",
+      "document": "02-internal-design/03-unit-scoped/registry/get-register/design.md",
+      "contract": {
+        "method": "GET",
+        "path": "/api/register",
+        "response": [
+          "subdomains",
+          "items",
+          "edges",
+          "documents",
+          "subdocuments",
+          "domainKinds",
+          "subdomainKinds"
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "type": "api",
+      "unit": "save-item",
+      "name": "項目保存",
+      "subdomain": "registry",
+      "purpose": "POST /api/register の item 操作で項目を登録・更新する。",
+      "document": "02-internal-design/03-unit-scoped/registry/save-item/design.md",
+      "contract": {
+        "action": "item",
+        "create": [
+          "kind",
+          "name",
+          "subdomain"
+        ],
+        "update": [
+          "id",
+          "name",
+          "subdomain"
+        ],
+        "optional": [
+          "url"
+        ],
+        "errors": {
+          "400": "入力不正",
+          "409": "名称重複または参照制約"
+        },
+        "method": "POST",
+        "path": "/api/register",
+        "response": "更新後の台帳状態"
+      }
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "unit": "items",
+      "name": "items",
+      "subdomain": "storage",
+      "purpose": "項目のID、種類、名称、所属、資料リンクを保持する。",
+      "document": "02-internal-design/03-unit-scoped/storage/items/design.md",
+      "contract": {
+        "columns": [
+          "id",
+          "kind",
+          "name",
+          "subdomain_id",
+          "document_url"
+        ],
+        "primary": [
+          "id"
+        ],
+        "unique": [
+          "kind",
+          "name"
+        ],
+        "required": [
+          "kind",
+          "name",
+          "subdomain_id"
+        ],
+        "foreign": {
+          "subdomain_id": "subdomains.id"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "batch",
+      "unit": "preview-check",
+      "name": "登録検証",
+      "subdomain": "verification",
+      "purpose": "空の検証環境で登録・変更・削除を検証する。",
+      "document": "02-internal-design/03-unit-scoped/verification/preview-check/design.md",
+      "contract": {
+        "entry": "verify_preview.py",
+        "precondition": "専用の空DB",
+        "postcondition": "作成した検証データを削除する"
+      }
+    },
+    {
+      "id": 6,
+      "type": "api",
+      "unit": "get-dependencies",
+      "name": "依存経路取得",
+      "subdomain": "relations",
+      "purpose": "GET /api/dependencies/{id} で起点からの経路と循環を返す。",
+      "document": "02-internal-design/03-unit-scoped/relations/get-dependencies/design.md",
+      "contract": {
+        "method": "GET",
+        "path": "/api/dependencies/{id}",
+        "required": [
+          "id"
+        ],
+        "response": [
+          "ids",
+          "mode",
+          "cycle"
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "unit": "subdomains",
+      "name": "subdomains",
+      "subdomain": "storage",
+      "purpose": "サブドメインのIDと名称を保持する。",
+      "document": "02-internal-design/03-unit-scoped/storage/subdomains/design.md",
+      "contract": {
+        "columns": [
+          "id",
+          "name"
+        ],
+        "primary": [
+          "id"
+        ],
+        "unique": [
+          "name"
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "unit": "dependencies",
+      "name": "dependencies",
+      "subdomain": "storage",
+      "purpose": "直接の依存先とテーブル操作区分を保持する。",
+      "document": "02-internal-design/03-unit-scoped/storage/dependencies/design.md",
+      "contract": {
+        "columns": [
+          "id",
+          "source_id",
+          "target_id",
+          "access_mode"
+        ],
+        "primary": [
+          "id"
+        ],
+        "unique": [
+          "source_id",
+          "target_id"
+        ],
+        "foreign": {
+          "source_id": "items.id",
+          "target_id": "items.id"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "table",
+      "unit": "domain-documents",
+      "name": "domain_documents",
+      "subdomain": "storage",
+      "purpose": "台帳共通の資料リンクを保持する。",
+      "document": "02-internal-design/03-unit-scoped/storage/domain-documents/design.md",
+      "contract": {
+        "columns": [
+          "kind",
+          "url"
+        ],
+        "primary": [
+          "kind"
+        ]
+      }
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "unit": "subdomain-documents",
+      "name": "subdomain_documents",
+      "subdomain": "storage",
+      "purpose": "所属ごとの資料リンクを保持する。",
+      "document": "02-internal-design/03-unit-scoped/storage/subdomain-documents/design.md",
+      "contract": {
+        "columns": [
+          "subdomain_id",
+          "kind",
+          "url"
+        ],
+        "primary": [
+          "subdomain_id",
+          "kind"
+        ],
+        "foreign": {
+          "subdomain_id": "subdomains.id"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "api",
+      "unit": "save-subdomain",
+      "name": "所属管理",
+      "subdomain": "registry",
+      "purpose": "POST /api/register の subdomain・deleteSubdomain 操作を扱う。",
+      "document": "02-internal-design/03-unit-scoped/registry/save-subdomain/design.md",
+      "contract": {
+        "actions": {
+          "subdomain": [
+            "name",
+            "id（変更時）"
+          ],
+          "deleteSubdomain": [
+            "id"
+          ]
+        },
+        "method": "POST",
+        "path": "/api/register",
+        "response": "更新後の台帳状態"
+      }
+    },
+    {
+      "id": 12,
+      "type": "api",
+      "unit": "save-document",
+      "name": "資料管理",
+      "subdomain": "registry",
+      "purpose": "POST /api/register の document 操作で資料リンクを更新する。",
+      "document": "02-internal-design/03-unit-scoped/registry/save-document/design.md",
+      "contract": {
+        "action": "document",
+        "required": [
+          "kind"
+        ],
+        "optional": [
+          "subdomain",
+          "url"
+        ],
+        "method": "POST",
+        "path": "/api/register",
+        "response": "更新後の台帳状態"
+      }
+    },
+    {
+      "id": 13,
+      "type": "api",
+      "unit": "save-edge",
+      "name": "依存管理",
+      "subdomain": "relations",
+      "purpose": "POST /api/register の edge・unlink 操作で直接の依存関係を更新する。",
+      "document": "02-internal-design/03-unit-scoped/relations/save-edge/design.md",
+      "contract": {
+        "actions": {
+          "edge": [
+            "source",
+            "target",
+            "mode（テーブル宛のみ）"
+          ],
+          "unlink": [
+            "source",
+            "target"
+          ]
+        },
+        "method": "POST",
+        "path": "/api/register",
+        "response": "更新後の台帳状態"
+      }
+    },
+    {
+      "id": 14,
+      "type": "api",
+      "unit": "delete-item",
+      "name": "項目削除",
+      "subdomain": "registry",
+      "purpose": "POST /api/register の deleteItem 操作で項目を削除する。",
+      "document": "02-internal-design/03-unit-scoped/registry/delete-item/design.md",
+      "contract": {
+        "action": "deleteItem",
+        "required": [
+          "id"
+        ],
+        "method": "POST",
+        "path": "/api/register",
+        "response": "更新後の台帳状態"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": 1,
+      "target": 2
+    },
+    {
+      "source": 1,
+      "target": 3
+    },
+    {
+      "source": 1,
+      "target": 6
+    },
+    {
+      "source": 1,
+      "target": 11
+    },
+    {
+      "source": 1,
+      "target": 12
+    },
+    {
+      "source": 1,
+      "target": 13
+    },
+    {
+      "source": 1,
+      "target": 14
+    },
+    {
+      "source": 5,
+      "target": 2
+    },
+    {
+      "source": 5,
+      "target": 3
+    },
+    {
+      "source": 5,
+      "target": 11
+    },
+    {
+      "source": 5,
+      "target": 12
+    },
+    {
+      "source": 5,
+      "target": 14
+    },
+    {
+      "source": 2,
+      "target": 4,
+      "mode": "read"
+    },
+    {
+      "source": 2,
+      "target": 7,
+      "mode": "read"
+    },
+    {
+      "source": 2,
+      "target": 8,
+      "mode": "read"
+    },
+    {
+      "source": 2,
+      "target": 9,
+      "mode": "read"
+    },
+    {
+      "source": 2,
+      "target": 10,
+      "mode": "read"
+    },
+    {
+      "source": 3,
+      "target": 4,
+      "mode": "write"
+    },
+    {
+      "source": 6,
+      "target": 8,
+      "mode": "read"
+    },
+    {
+      "source": 11,
+      "target": 7,
+      "mode": "write"
+    },
+    {
+      "source": 11,
+      "target": 10,
+      "mode": "write"
+    },
+    {
+      "source": 12,
+      "target": 9,
+      "mode": "write"
+    },
+    {
+      "source": 12,
+      "target": 10,
+      "mode": "write"
+    },
+    {
+      "source": 13,
+      "target": 4,
+      "mode": "read"
+    },
+    {
+      "source": 13,
+      "target": 8,
+      "mode": "write"
+    },
+    {
+      "source": 14,
+      "target": 4,
+      "mode": "write"
+    }
+  ],
+  "traceability": {
+    "DR-001": {
+      "units": [
+        1,
+        2,
+        3,
+        14,
+        4
+      ],
+      "check": "初期表示から登録・名称変更・削除を順に実行し、各操作後に再取得する。",
+      "document": "03-verification/01-acceptance/DR-001/test-plan.md"
+    },
+    "DR-002": {
+      "units": [
+        1,
+        11,
+        7,
+        4,
+        10
+      ],
+      "check": "所属項目ありで削除を試す。全件移動後、取消と確定を分けてリンクを再取得する。",
+      "document": "03-verification/01-acceptance/DR-002/test-plan.md"
+    },
+    "DR-003": {
+      "units": [
+        1,
+        3,
+        4,
+        6,
+        8
+      ],
+      "check": "APIのIDとリンク、画面からの経路を記録してから所属を変更し、変更前後を比較する。",
+      "document": "03-verification/01-acceptance/DR-003/test-plan.md"
+    },
+    "DR-004": {
+      "units": [
+        1,
+        2,
+        3,
+        4,
+        7,
+        11
+      ],
+      "check": "Aに検索API、Bに別名APIを作り、Bへの同名登録と名称変更を別々に試す。各拒否後に全件を再取得する。",
+      "document": "03-verification/01-acceptance/DR-004/test-plan.md",
+      "examples": [
+        {
+          "action": "item",
+          "kind": "api",
+          "name": "検索API",
+          "subdomain": "A",
+          "status": 200
+        },
+        {
+          "action": "item",
+          "kind": "api",
+          "name": "検索API",
+          "subdomain": "B",
+          "status": 409
+        },
+        {
+          "action": "item",
+          "id": "Bの既存APIのID",
+          "name": "検索API",
+          "subdomain": "B",
+          "status": 409
+        }
+      ]
+    },
+    "DR-005": {
+      "units": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "check": "空のリンクで保存後に再表示し、URLを追加して同じIDから開く。",
+      "document": "03-verification/01-acceptance/DR-005/test-plan.md"
+    },
+    "DR-006": {
+      "units": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "check": "同種の2項目のIDを記録し、片方を改名して一覧と依存先を再取得する。",
+      "document": "03-verification/01-acceptance/DR-006/test-plan.md"
+    },
+    "DR-007": {
+      "units": [
+        1,
+        13,
+        14,
+        8,
+        4
+      ],
+      "check": "APIとバッチの参照を1本ずつ解除し、各段階で削除を試みる。",
+      "document": "03-verification/01-acceptance/DR-007/test-plan.md"
+    },
+    "DR-008": {
+      "units": [
+        1,
+        2,
+        3,
+        5,
+        6,
+        4,
+        13,
+        8
+      ],
+      "check": "同じテーブルへの参照・更新・両方を経路別に比較する。",
+      "document": "03-verification/01-acceptance/DR-008/test-plan.md"
+    },
+    "DR-009": {
+      "units": [
+        1,
+        5,
+        4,
+        13,
+        8
+      ],
+      "check": "画面でテーブルが選択肢にないことと、バッチから登録可能なことを確認する。",
+      "document": "03-verification/01-acceptance/DR-009/test-plan.md"
+    },
+    "DR-010": {
+      "units": [
+        1,
+        2,
+        6,
+        4,
+        8
+      ],
+      "check": "画面から2つのAPIを経る経路を検証する。",
+      "document": "03-verification/01-acceptance/DR-010/test-plan.md"
+    },
+    "DR-011": {
+      "units": [
+        1,
+        5,
+        4,
+        8
+      ],
+      "check": "バッチと画面の起点を切り替え、直接と間接を比較する。",
+      "document": "03-verification/01-acceptance/DR-011/test-plan.md"
+    },
+    "DR-012": {
+      "units": [
+        1,
+        2,
+        5,
+        6,
+        4,
+        13,
+        8
+      ],
+      "check": "APIの末端操作を変更し、上流と直接の依存先を比較する。",
+      "document": "03-verification/01-acceptance/DR-012/test-plan.md"
+    },
+    "DR-013": {
+      "units": [
+        1,
+        12,
+        9
+      ],
+      "check": "共通資料3種を保存して再表示し、各種類に1件だけ存在することを確認する。",
+      "document": "03-verification/01-acceptance/DR-013/test-plan.md"
+    },
+    "DR-014": {
+      "units": [
+        1,
+        11,
+        12,
+        7,
+        10
+      ],
+      "check": "2所属に別のURLを設定し、一覧と再取得結果を比較する。",
+      "document": "03-verification/01-acceptance/DR-014/test-plan.md"
+    },
+    "DR-015": {
+      "units": [
+        1,
+        3,
+        4,
+        7
+      ],
+      "check": "4種類それぞれについて所属なし、複数、単一で登録を試す。",
+      "document": "03-verification/01-acceptance/DR-015/test-plan.md"
+    },
+    "DR-016": {
+      "units": [
+        1,
+        13,
+        4,
+        8
+      ],
+      "check": "別所属の画面とAPIを関連付け、所属と経路を再取得する。",
+      "document": "03-verification/01-acceptance/DR-016/test-plan.md"
+    },
+    "DR-017": {
+      "units": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "check": "4種類を登録し、一覧と各資料のリンク先を確認する。",
+      "document": "03-verification/01-acceptance/DR-017/test-plan.md"
+    },
+    "DR-018": {
+      "units": [
+        1,
+        2,
+        6,
+        4,
+        8,
+        13
+      ],
+      "check": "循環を保存し、警告、循環外への到達、再表示後の保持を検証する。",
+      "document": "03-verification/01-acceptance/DR-018/test-plan.md"
+    }
+  },
+  "scenarios": {
+    "nodes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "additional_edges": [
+      {
+        "source": 1,
+        "target": 5
+      },
+      {
+        "source": 2,
+        "target": 6
+      },
+      {
+        "source": 5,
+        "target": 4,
+        "mode": "both"
+      },
+      {
+        "source": 6,
+        "target": 4,
+        "mode": "read"
+      }
+    ],
+    "cases": {
+      "DR-008": {
+        "read": [
+          1,
+          2,
+          4
+        ],
+        "write": [
+          1,
+          3,
+          4
+        ],
+        "both": [
+          5,
+          4
+        ]
+      },
+      "DR-009": {
+        "forbidden": [
+          1,
+          4
+        ],
+        "allowed": [
+          5,
+          4
+        ]
+      },
+      "DR-010": {
+        "path": [
+          1,
+          2,
+          6,
+          4
+        ]
+      },
+      "DR-011": {
+        "direct": [
+          5,
+          4
+        ],
+        "indirect": [
+          1,
+          5,
+          4
+        ]
+      },
+      "DR-012": {
+        "change": {
+          "source": 6,
+          "target": 4,
+          "mode": "write"
+        },
+        "affected": [
+          1,
+          2,
+          5,
+          6
+        ]
+      },
+      "DR-018": {
+        "add": {
+          "source": 6,
+          "target": 2
+        },
+        "cycle": [
+          1,
+          2,
+          6,
+          2
+        ],
+        "reachable": [
+          1,
+          2,
+          6,
+          4
+        ]
+      }
+    },
+    "queries": {
+      "read": {
+        "types": [
+          "screen",
+          "api",
+          "table"
+        ],
+        "mode": "read"
+      },
+      "write": {
+        "types": [
+          "screen",
+          "api",
+          "table"
+        ],
+        "mode": "write"
+      },
+      "both": {
+        "types": [
+          "batch",
+          "table"
+        ],
+        "mode": "both"
+      },
+      "multi": {
+        "types": [
+          "screen",
+          "api",
+          "api",
+          "table"
+        ]
+      },
+      "direct": {
+        "types": [
+          "batch",
+          "table"
+        ]
+      },
+      "indirect": {
+        "types": [
+          "screen",
+          "batch",
+          "table"
+        ]
+      },
+      "cycle": {
+        "types": [
+          "screen",
+          "api",
+          "api",
+          "api"
+        ],
+        "repeat_last": true
+      },
+      "reachable": {
+        "types": [
+          "screen",
+          "api",
+          "api",
+          "table"
+        ],
+        "via": 6
+      }
+    }
+  },
+  "allowed_targets": {
+    "screen": [
+      "batch",
+      "api"
+    ],
+    "batch": [
+      "batch",
+      "api",
+      "table"
+    ],
+    "api": [
+      "api",
+      "table"
+    ],
+    "table": []
+  },
+  "table_modes": [
+    "read",
+    "write",
+    "both"
+  ],
+  "sections": {
+    "00-requirement": {
+      "機能・非機能要件と業務ルール": "brief.md",
+      "合格条件": "acceptance.json"
+    },
+    "01-external-design": {
+      "画面遷移と操作": "01-external-design/01-system-wide/03-screen-transition.md"
+    },
+    "02-internal-design": {
+      "API・テーブル・依存関係": "traceability.json",
+      "データモデル": "02-internal-design/01-system-wide/03-er-diagram.md"
+    },
+    "03-verification": {
+      "検証用グラフ": "dependencies.json"
+    },
+    "04-operation": {
+      "実験と復旧": "04-operation/01-runbook.md"
+    },
+    "05-deployment": {
+      "環境・配備": "05-deployment/01-environment-and-config.md"
+    }
+  }
+}

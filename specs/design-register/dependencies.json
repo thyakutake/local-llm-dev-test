@@ -24,38 +24,44 @@
     {
       "id": 1,
       "type": "screen",
-      "name": "伝票一覧",
-      "subdomain": "伝票"
+      "name": "設計書台帳",
+      "subdomain": "台帳管理",
+      "document": "02-internal-design/03-unit-scoped/registry/register/design.md"
     },
     {
       "id": 2,
       "type": "api",
-      "name": "伝票検索",
-      "subdomain": "伝票"
+      "name": "台帳取得",
+      "subdomain": "台帳管理",
+      "document": "02-internal-design/03-unit-scoped/registry/get-register/design.md"
     },
     {
       "id": 3,
       "type": "api",
-      "name": "伝票更新",
-      "subdomain": "伝票"
+      "name": "項目保存",
+      "subdomain": "台帳管理",
+      "document": "02-internal-design/03-unit-scoped/registry/save-item/design.md"
     },
     {
       "id": 4,
       "type": "table",
-      "name": "伝票",
-      "subdomain": "データ管理"
+      "name": "items",
+      "subdomain": "永続化",
+      "document": "02-internal-design/03-unit-scoped/storage/items/design.md"
     },
     {
       "id": 5,
       "type": "batch",
-      "name": "伝票集計",
-      "subdomain": "集計"
+      "name": "登録検証",
+      "subdomain": "検証",
+      "document": "02-internal-design/03-unit-scoped/verification/preview-check/design.md"
     },
     {
       "id": 6,
       "type": "api",
-      "name": "伝票照会",
-      "subdomain": "共通"
+      "name": "依存経路取得",
+      "subdomain": "依存管理",
+      "document": "02-internal-design/03-unit-scoped/relations/get-dependencies/design.md"
     }
   ],
   "edges": [
@@ -65,6 +71,18 @@
     },
     {
       "source": 1,
+      "target": 3
+    },
+    {
+      "source": 1,
+      "target": 6
+    },
+    {
+      "source": 5,
+      "target": 2
+    },
+    {
+      "source": 5,
       "target": 3
     },
     {
@@ -78,17 +96,17 @@
       "mode": "write"
     },
     {
-      "source": 5,
-      "target": 4,
-      "mode": "both"
-    },
-    {
       "source": 1,
       "target": 5
     },
     {
       "source": 2,
       "target": 6
+    },
+    {
+      "source": 5,
+      "target": 4,
+      "mode": "both"
     },
     {
       "source": 6,
@@ -151,6 +169,7 @@
       "affected": [
         1,
         2,
+        5,
         6
       ]
     },
@@ -171,6 +190,70 @@
         6,
         4
       ]
+    }
+  },
+  "queries": {
+    "read": {
+      "types": [
+        "screen",
+        "api",
+        "table"
+      ],
+      "mode": "read"
+    },
+    "write": {
+      "types": [
+        "screen",
+        "api",
+        "table"
+      ],
+      "mode": "write"
+    },
+    "both": {
+      "types": [
+        "batch",
+        "table"
+      ],
+      "mode": "both"
+    },
+    "multi": {
+      "types": [
+        "screen",
+        "api",
+        "api",
+        "table"
+      ]
+    },
+    "direct": {
+      "types": [
+        "batch",
+        "table"
+      ]
+    },
+    "indirect": {
+      "types": [
+        "screen",
+        "batch",
+        "table"
+      ]
+    },
+    "cycle": {
+      "types": [
+        "screen",
+        "api",
+        "api",
+        "api"
+      ],
+      "repeat_last": true
+    },
+    "reachable": {
+      "types": [
+        "screen",
+        "api",
+        "api",
+        "table"
+      ],
+      "via": 6
     }
   }
 }

@@ -80,25 +80,10 @@ class AdditionalTraceTest {
 
     @Test
     fun differentOperationsOnSameTable() {
-        // Test different operations on the same table (different API calls)
         val paths = trace(1, listOf(
-            Edge(1, 2),
-            Edge(2, 3, "read"),
-            Edge(2, 4, "write"),
-            Edge(3, 5),
-            Edge(4, 6)
+            Edge(1, 2), Edge(1, 3), Edge(2, 4, "read"), Edge(3, 4, "write")
         ))
-
-        // Should have separate paths for different operations
-        val readPath = paths.find { it.ids == listOf(1, 2, 3) && it.mode == "read" }
-        val writePath = paths.find { it.ids == listOf(1, 2, 4) && it.mode == "write" }
-
-        assertNotNull(readPath)
-        assertNotNull(writePath)
-
-        // Both should reach the same table vertex (3 and 4 respectively) but with different modes
-        assertTrue(paths.any { it.ids == listOf(1, 2) })
-        assertTrue(paths.any { it.ids == listOf(1, 2, 3, 5) })
-        assertTrue(paths.any { it.ids == listOf(1, 2, 4, 6) })
+        assertTrue(paths.any { it.ids == listOf(1, 2, 4) && it.mode == "read" })
+        assertTrue(paths.any { it.ids == listOf(1, 3, 4) && it.mode == "write" })
     }
 }

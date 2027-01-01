@@ -114,7 +114,12 @@ fun main() {
                         else -> {
                             require(exchange.requestMethod == "GET")
                             val start = exchange.requestURI.path.removePrefix("/api/dependencies/").toInt()
-                            trace(start, loadEdges(conn))
+                            val edges = loadEdges(conn)
+                            val before = System.nanoTime()
+                            val paths = trace(start, edges)
+                            val elapsed = (System.nanoTime() - before) / 1_000_000.0
+                            exchange.responseHeaders.set("Server-Timing", "trace;dur=$elapsed")
+                            paths
                         }
                     }
                 }

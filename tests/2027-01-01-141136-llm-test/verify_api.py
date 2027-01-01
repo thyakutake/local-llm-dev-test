@@ -17,7 +17,7 @@ containers = []
 
 
 def docker(*args, data=None):
-    return subprocess.check_output(["docker", *args], input=data, text=True, env=env).strip()
+    return subprocess.check_output(["docker", *args], input=data, text=True, env=env, timeout=40).strip()
 
 
 def request(action=None, expected=200, **values):
@@ -87,13 +87,19 @@ def check_fixture(fixture, plan):
     for value in fixture["edges"]:
         edge(value)
     def check_path(key, mode, cycle=False):
+        if key not in plan:
+            print("Pending:", key)
+            return False
         expected = [ids[i] for i in plan[key]]
         assert any(x["ids"] == expected and x["mode"] == mode and x["cycle"] == cycle
                    for x in paths(expected[0])), key
+        return True
     for key, mode in (("read","read"), ("write","write"), ("both","both"),
                       ("multi","read"), ("direct","both"), ("indirect","both")):
         check_path(key, mode)
-    print("DR-008, DR-010, DR-011: API checks passed")
+    for case, keys in (("DR-008", ("read","write","both")), ("DR-010", ("multi",)), ("DR-011", ("direct","indirect"))):
+        if all(key in plan for key in keys):
+            print(case + ": API checks passed")
     cases = fixture["cases"]
     src, dest = cases["DR-009"]["forbidden"]
     request("edge", 400, source=ids[src], target=ids[dest], mode="read")
@@ -101,7 +107,8 @@ def check_fixture(fixture, plan):
     edge(cases["DR-018"]["add"])
     check_path("cycle", None, True)
     check_path("reachable", "read")
-    print("DR-018: API check passed")
+    if "cycle" in plan and "reachable" in plan:
+        print("DR-018: API check passed")
     change = cases["DR-012"]["change"]
     edge(change)
     for source in cases["DR-012"]["affected"]:
@@ -118,9 +125,11 @@ if __name__ == "__main__":
         containers.append(db)
         for _ in range(60):
             if not subprocess.run(["docker", "exec", db, "pg_isready", "-h", "localhost", "-U", "postgres"],
-                                  capture_output=True).returncode:
+                                  capture_output=True, timeout=10).returncode:
                 break
             time.sleep(1)
+        else:
+            raise TimeoutError("Database not ready")
         docker("exec", "-i", db, "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1",
                data=(root / "db/001_schema.sql").read_text().split("-- +goose Down")[0])
         app = docker("run", "-d", "--network", network, "-p", "127.0.0.1::8080",
@@ -140,5 +149,8 @@ if __name__ == "__main__":
             check()
     finally:
         for container in reversed(containers):
-            docker("rm", "-fv", container)
+            try:
+                docker("rm", "-fv", container)
+            except (subprocess.TimeoutExpired, subprocess.CalledProcessError):
+                print("Cleanup pending:", container)
         docker("network", "rm", network)

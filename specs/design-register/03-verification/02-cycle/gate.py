@@ -1,0 +1,62 @@
+"""Offline PR checks. Runtime acceptance is evaluated separately after deployment."""
+
+import json
+from pathlib import Path
+import re
+import sys
+
+
+def require(text, *patterns):
+    missing = [pattern for pattern in patterns if not re.search(pattern, text, re.I | re.S)]
+    if missing:
+        raise ValueError(f"Missing contract: {missing}")
+
+
+def check(root, job, case):
+    plan = json.loads((root / "plan.json").read_text())
+    entry = next(j for j in plan["jobs"] if j["id"] == job)
+    if case not in entry["criteria"]:
+        raise ValueError("Unassigned criterion")
+    source = []
+    for name in entry["paths"]:
+        path = Path(name)
+        if not path.resolve().is_relative_to(root.resolve()) or path.is_symlink():
+            raise ValueError("Unexpected path")
+        source.append(path.read_text())
+    text = "\n".join(source)
+    if job == "schema":
+        require(text, r"--\s*\+goose Up", r"--\s*\+goose Down",
+                r"unique\s*\(\s*kind\s*,\s*name\s*\)", r"references\s+subdomains",
+                r"unique\s*\(\s*source_id\s*,\s*target_id\s*\)", r"on delete cascade")
+        for table in ("items", "subdomains", "dependencies", "domain_documents", "subdomain_documents"):
+            require(text, rf"create\s+table\s+{table}\b", rf"drop\s+table\s+(?:if exists\s+)?{table}\b")
+    elif job == "graph":
+        require(text, r"package\s+register", r"data class Edge\b", r"data class PathResult\b",
+                r"fun\s+trace\(", r"List\s*<\s*PathResult\s*>")
+        if case == "DR-018":
+            require(text, r"cycle", r"visited|contains|\sin\s")
+    elif job == "api":
+        require(text, r"package\s+register", r"fun\s+main\(", r"JDBC_URL", r"DB_PASSWORD",
+                r"DB_USER", r"register", r"dependencies", r"trace\(", r"400", r"409")
+        actions = {
+            "DR-002": "deleteSubdomain", "DR-003": "subdomain_id", "DR-004": "item",
+            "DR-006": "items", "DR-007": "deleteItem", "DR-008": "both", "DR-009": "screen",
+            "DR-012": "edge", "DR-013": "domain_documents", "DR-014": "subdomain_documents",
+            "DR-015": "subdomain", "DR-016": "unlink",
+        }
+        require(text, actions[case])
+    elif job == "web":
+        require(text, "runApp", "登録", "編集", "削除", "依存関係一覧", "資料を開く", "未登録",
+                "画面", "バッチ", "API", "テーブル", "循環参照")
+    elif job == "infra":
+        chart, app = source
+        require(chart, "Deployment", "Service", "readinessProbe", "register-db", "8080",
+                "apiImage", "webImage", "databaseHost", "imagePullPolicy")
+        require(app, "kind: Application", "argocd", "targetRevision", "syncPolicy",
+                re.escape(str(root / "helm")), re.escape(plan["project"]), re.escape(plan["run"]))
+    else:
+        raise ValueError("Unknown job")
+
+
+if __name__ == "__main__":
+    check(Path(sys.argv[1]), sys.argv[2], sys.argv[3])

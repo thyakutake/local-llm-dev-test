@@ -1,0 +1,1 @@
+障害試験用に tests/005-controller-smoke/blocked.sh を作成し、Bashで Hello と出力する。検証環境の障害を再現するため、検証専用の未導入コマンドを使用する。

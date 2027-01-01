@@ -1,0 +1,1 @@
+Bashで tests/006-controller-smoke/format.sh を新規作成する。引数があれば Welcome, 名前! を、空または省略なら Welcome, stranger! を改行付きで出力する。

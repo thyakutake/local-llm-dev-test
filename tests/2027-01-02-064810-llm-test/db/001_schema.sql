@@ -1,4 +1,4 @@
--- Goose Up
+-- goose Up
 CREATE TABLE items (
     id SERIAL PRIMARY KEY,
     kind VARCHAR(255) NOT NULL,
@@ -38,7 +38,7 @@ CREATE TABLE subdomain_documents (
     FOREIGN KEY (subdomain_id) REFERENCES subdomains(id) ON DELETE CASCADE
 );
 
--- Goose Down
+-- goose Down
 DROP TABLE IF EXISTS subdomain_documents;
 DROP TABLE IF EXISTS domain_documents;
 DROP TABLE IF EXISTS dependencies;

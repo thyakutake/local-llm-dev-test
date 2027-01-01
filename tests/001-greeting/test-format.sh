@@ -24,3 +24,10 @@ if [[ "$actual" != 'Hello, stranger!' ]]; then
     exit 1
 fi
 printf '%s\n' 'Empty string test passed.'
+
+actual=$(bash "$directory/format.sh" "John Doe")
+if [[ "$actual" != 'Hello, John Doe!' ]]; then
+    printf 'Expected greeting for John Doe; got <%s>\n' "$actual" >&2
+    exit 1
+fi
+printf '%s\n' 'Spaced name test passed.'

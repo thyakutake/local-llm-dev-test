@@ -1,0 +1,5 @@
+{
+  "design_directory": "specs/design-register",
+  "run_directory": "tests",
+  "run_name": "%Y-%m-%d-%H%M%S-llm-test"
+}

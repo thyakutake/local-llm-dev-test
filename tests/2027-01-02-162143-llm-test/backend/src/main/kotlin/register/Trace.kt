@@ -46,6 +46,14 @@ fun trace(start:Int, edges:List<Edge>):List<PathResult> {
                 continue
             }
 
+            // 自己ループ（startからstartへの辺）の特別処理
+            if (start == nextNode && currentNode == start) {
+                // 自己ループの場合は最初の辺で循環と判定し、探索を終了
+                val cyclePath = currentPath + nextNode
+                result.add(PathResult(cyclePath, edge.mode, true))
+                continue
+            }
+
             // 新しいパスを構築
             val newPath = currentPath + nextNode
             val newVisited = visited + currentNode

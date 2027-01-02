@@ -2,6 +2,7 @@ package register
 
 private fun verify(start: Int, edges: List<Edge>, expected: Set<PathResult>) {
     val actual = trace(start, edges)
+    println("start=$start edges=$edges expected=$expected actual=$actual")
     check(actual.size == expected.size && actual.toSet() == expected) {
         "start=$start edges=$edges expected=$expected actual=$actual"
     }

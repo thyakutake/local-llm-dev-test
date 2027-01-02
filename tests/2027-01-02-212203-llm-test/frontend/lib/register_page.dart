@@ -3,7 +3,95 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
-import 'package:design_register/models.dart';
+// Define models directly in the file since models.dart doesn't exist
+class Subdomain {
+  final String id;
+  final String name;
+
+  Subdomain({required this.id, required this.name});
+
+  factory Subdomain.fromJson(Map<String, dynamic> json) {
+    return Subdomain(
+      id: json['id'],
+      name: json['name'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+    };
+  }
+}
+
+class Item {
+  final String id;
+  final String kind;
+  final String name;
+  final String subdomainId;
+  final String? documentUrl;
+
+  Item({
+    required this.id,
+    required this.kind,
+    required this.name,
+    required this.subdomainId,
+    this.documentUrl,
+  });
+
+  factory Item.fromJson(Map<String, dynamic> json) {
+    return Item(
+      id: json['id'],
+      kind: json['kind'],
+      name: json['name'],
+      subdomainId: json['subdomain_id'],
+      documentUrl: json['document_url'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'kind': kind,
+      'name': name,
+      'subdomain_id': subdomainId,
+      'document_url': documentUrl,
+    };
+  }
+}
+
+class Edge {
+  final String id;
+  final String sourceId;
+  final String targetId;
+  final String? accessMode;
+
+  Edge({
+    required this.id,
+    required this.sourceId,
+    required this.targetId,
+    this.accessMode,
+  });
+
+  factory Edge.fromJson(Map<String, dynamic> json) {
+    return Edge(
+      id: json['id'],
+      sourceId: json['source_id'],
+      targetId: json['target_id'],
+      accessMode: json['access_mode'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'source_id': sourceId,
+      'target_id': targetId,
+      'access_mode': accessMode,
+    };
+  }
+}
 
 class RegisterPage extends StatefulWidget {
   final http.Client client;

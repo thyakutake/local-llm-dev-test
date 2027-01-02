@@ -47,6 +47,20 @@ def check(root, job, case):
                 r"unique\s*\(\s*source_id\s*,\s*target_id\s*\)", r"on delete cascade")
         for table in ("items", "subdomains", "dependencies", "domain_documents", "subdomain_documents"):
             require(text, rf"create\s+table\s+{table}\b", rf"drop\s+table\s+(?:if exists\s+)?{table}\b")
+        for table, count in (("items", 1), ("dependencies", 2), ("subdomain_documents", 1)):
+            definition = re.search(rf"create\s+table\s+{table}\s*\((.*?)\)\s*;", text, re.I | re.S)
+            if not definition:
+                raise ValueError(f"Missing table declaration: {table}")
+            rule = "CASCADE" if table == "subdomain_documents" else "RESTRICT"
+            actual = re.findall(r"REFERENCES\s+\w+\s*\([^)]*\)(?:\s+ON\s+DELETE\s+"
+                                r"(CASCADE|SET\s+NULL|SET\s+DEFAULT|RESTRICT|NO\s+ACTION))?",
+                                definition[1].upper())
+            actual = ["RESTRICT" if value in ("", "NO ACTION") else value for value in actual]
+            if actual != [rule] * count:
+                raise ValueError(f"{table}: expected {count} x ON DELETE {rule}, actual {actual}")
+        kinds = re.search(r"\bkind\s+IN\s*\(([^)]+)\)", text, re.I)
+        if not kinds or set(re.findall(r"'([^']+)'", kinds[1])) != {"screen", "api", "batch", "table"}:
+            raise ValueError("items.kind: expected screen, api, batch, table")
     elif job == "graph":
         require(text, r"package\s+register", r"data class Edge\b", r"data class PathResult\b",
                 r"fun\s+trace\(", r"List\s*<\s*PathResult\s*>")

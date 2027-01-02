@@ -23,6 +23,7 @@ fun trace(start:Int, edges:List<Edge>):List<PathResult> {
 
         for (edge in outgoingEdges) {
             val newPath = currentPath + edge.target
+            // Add the path before continuing DFS
             results.add(PathResult(newPath, edge.mode, false))
             dfs(newPath, edge.mode)
         }

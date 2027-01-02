@@ -288,8 +288,14 @@ fun main() {
                     val targetId = ctx.formParam("target")?.toInt()
                     val mode = ctx.formParam("mode")
 
-                    if (sourceId == null || targetId == null) {
+                    if (sourceId == null || targetId == null || mode == null) {
                         ctx.status(400).result("Missing required fields")
+                        return@post
+                    }
+
+                    // Validate access_mode against contract
+                    if (mode != "read" && mode != "write" && mode != "both" && mode != null) {
+                        ctx.status(400).result("Invalid access_mode. Must be 'read', 'write', 'both', or null")
                         return@post
                     }
 
@@ -361,6 +367,36 @@ fun main() {
                     // Delete the item
                     connection.prepareStatement(
                         "DELETE FROM items WHERE id = ?"
+                    ).apply {
+                        setInt(1, id)
+                    }.executeUpdate()
+                }
+
+                "deleteSubdomain" -> {
+                    val id = ctx.formParam("id")?.toInt()
+
+                    if (id == null) {
+                        ctx.status(400).result("Missing required fields")
+                        return@post
+                    }
+
+                    // Check if the subdomain has any items
+                    val hasItems = connection.prepareStatement(
+                        "SELECT COUNT(*) FROM items WHERE subdomain_id = ?"
+                    ).apply {
+                        setInt(1, id)
+                    }.executeQuery().use { rs ->
+                        rs.next() && rs.getInt(1) > 0
+                    }
+
+                    if (hasItems) {
+                        ctx.status(409).result("Subdomain has items and cannot be deleted")
+                        return@post
+                    }
+
+                    // Delete the subdomain
+                    connection.prepareStatement(
+                        "DELETE FROM subdomains WHERE id = ?"
                     ).apply {
                         setInt(1, id)
                     }.executeUpdate()

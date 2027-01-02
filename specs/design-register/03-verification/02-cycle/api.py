@@ -167,6 +167,11 @@ class Register:
                             and p["mode"] == change["mode"] for p in self.paths(ids[origin])),
                         "Change not propagated")
         elif case == "DR-018":
+            # Use a separate API so the existing graph cannot add other paths.
+            own = self.item("api", "自己参照の検証用API", next(iter(groups.values())))
+            self.request("edge", source=own, target=own, mode=None)
+            require(self.paths(own) == [{"ids": [own, own], "mode": None, "cycle": True}],
+                    "DR-018: self-reference must return exactly one cycle")
             edge(test["add"])
             path(test["cycle"], None, True)
             path(test["reachable"], "read")

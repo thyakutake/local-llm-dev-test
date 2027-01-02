@@ -37,4 +37,4 @@
 - [DR-015](03-verification/01-acceptance/DR-015/test-plan.md) 画面・バッチ・API・テーブルはサブドメイン未選択または複数選択で登録できない。1つ選べば資料リンクがなくても登録できる。
 - [DR-016](03-verification/01-acceptance/DR-016/test-plan.md) 別のサブドメインに所属する画面とAPIを関連づけても、双方の所属は変わらず、依存関係一覧で追跡できる。
 - [DR-017](03-verification/01-acceptance/DR-017/test-plan.md) 画面、バッチ、API、テーブルはそれぞれ登録後に一覧で確認でき、対応する設計資料を開ける。
-- [DR-018](03-verification/01-acceptance/DR-018/test-plan.md) 循環参照を登録でき、警告を表示する。循環が存在する場合でもシステムは無限ループしない。
+- [DR-018](03-verification/01-acceptance/DR-018/test-plan.md) 循環参照を登録でき、警告を表示する。循環が存在する場合でもシステムは無限ループしない。起点1に依存関係1→1だけを登録した場合、GET /api/dependencies/1 は ids=[1,1]、mode=null、cycle=true の1件だけを返す。最初の1辺で探索を終了し、[1,1,1] は返さない。

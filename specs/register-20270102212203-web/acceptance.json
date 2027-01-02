@@ -1,0 +1,15 @@
+{
+  "required_cases": [
+    "DR-017"
+  ],
+  "commands": {
+    "DR-017": [
+      "/usr/bin/python3",
+      "-I",
+      "specs/design-register/03-verification/02-cycle/gate.py",
+      "tests/2027-01-02-212203-llm-test",
+      "web",
+      "DR-017"
+    ]
+  }
+}

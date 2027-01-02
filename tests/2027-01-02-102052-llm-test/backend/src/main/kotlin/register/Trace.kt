@@ -14,12 +14,10 @@ fun trace(start:Int, edges:List<Edge>):List<PathResult> {
         val currentNode = currentPath.last()
 
         // Check for cycle
-        if (visited.contains(currentNode)) {
+        if (currentPath.indexOf(currentNode) != currentPath.lastIndexOf(currentNode)) {
             results.add(PathResult(currentPath, currentMode, true))
             return
         }
-
-        visited.add(currentNode)
 
         val outgoingEdges = edgeMap[currentNode] ?: emptyList()
 
@@ -28,8 +26,6 @@ fun trace(start:Int, edges:List<Edge>):List<PathResult> {
             results.add(PathResult(newPath, edge.mode, false))
             dfs(newPath, edge.mode)
         }
-
-        visited.remove(currentNode)
     }
 
     // Start DFS from each node that can be reached from start

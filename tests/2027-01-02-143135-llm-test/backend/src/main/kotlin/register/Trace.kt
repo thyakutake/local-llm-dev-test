@@ -32,7 +32,7 @@ fun trace(start:Int, edges:List<Edge>):List<PathResult> {
         val newPath = listOf(start, edge.target)
         if (newPath.size > 1) {
             // 自己ループの場合、最初の到達でもサイクルフラグをtrueにする
-            val isCycle = newPath.contains(edge.target) && newPath.size > 2
+            val isCycle = newPath.contains(edge.target)
             result.add(PathResult(newPath, edge.mode, isCycle))
             dfs(newPath, setOf(start, edge.target))
         }

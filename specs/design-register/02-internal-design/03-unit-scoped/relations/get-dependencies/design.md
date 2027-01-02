@@ -19,7 +19,28 @@ GET /api/dependencies/{id} で起点からの経路と循環を返す。
     "ids",
     "mode",
     "cycle"
-  ]
+  ],
+  "self_reference": {
+    "rule": "起点自身への依存は最初の1辺で循環と判定し、その経路の探索を終了する。",
+    "start": 1,
+    "edges": [
+      {
+        "source": 1,
+        "target": 1,
+        "mode": null
+      }
+    ],
+    "result": [
+      {
+        "ids": [
+          1,
+          1
+        ],
+        "mode": null,
+        "cycle": true
+      }
+    ]
+  }
 }
 ```
 

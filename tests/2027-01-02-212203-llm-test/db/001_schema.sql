@@ -17,7 +17,8 @@ CREATE TABLE dependencies (
     id SERIAL PRIMARY KEY,
     source_id INTEGER NOT NULL REFERENCES items(id) ON DELETE RESTRICT,
     target_id INTEGER NOT NULL REFERENCES items(id) ON DELETE RESTRICT,
-    access_mode VARCHAR(10) CHECK (access_mode IN ('read', 'write', 'both') OR access_mode IS NULL)
+    access_mode VARCHAR(10) CHECK (access_mode IN ('read', 'write', 'both') OR access_mode IS NULL),
+    UNIQUE(source_id, target_id)
 );
 
 CREATE TABLE domain_documents (

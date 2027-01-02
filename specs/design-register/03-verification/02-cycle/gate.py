@@ -1,15 +1,30 @@
 """Offline PR checks. Runtime acceptance is evaluated separately after deployment."""
 
 import json
+import os
 from pathlib import Path
 import re
+import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 
 def require(text, *patterns):
     missing = [pattern for pattern in patterns if not re.search(pattern, text, re.I | re.S)]
     if missing:
         raise ValueError(f"Missing contract: {missing}")
+
+
+def check_graph(source, case):
+    lib = Path(os.environ["KOTLIN_LIB"])
+    stdlib, = lib.glob("kotlin-stdlib-*.jar")
+    with TemporaryDirectory(dir=os.environ["TMPDIR"]) as target:
+        java = ["/usr/bin/java", "-XX:-UsePerfData", "-Djava.io.tmpdir=" + target]
+        subprocess.run([*java, "-cp", str(lib / "*"), "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+                        "-no-stdlib", "-no-reflect", "-classpath", str(stdlib), "-d", target,
+                        str(source), str(Path(__file__).with_name("TraceCheck.kt"))], check=True, timeout=75)
+        subprocess.run([*java, "-cp", target + ":" + str(stdlib), "register.TraceCheckKt", case],
+                       check=True, timeout=10)
 
 
 def check(root, job, case):
@@ -25,6 +40,8 @@ def check(root, job, case):
         source.append(path.read_text())
     text = "\n".join(source)
     if job == "schema":
+        if "-- +goose Up" not in text.splitlines() or "-- +goose Down" not in text.splitlines():
+            raise ValueError("Expected exact lines: -- +goose Up and -- +goose Down")
         require(text, r"--\s*\+goose Up", r"--\s*\+goose Down",
                 r"unique\s*\(\s*kind\s*,\s*name\s*\)", r"references\s+subdomains",
                 r"unique\s*\(\s*source_id\s*,\s*target_id\s*\)", r"on delete cascade")
@@ -35,6 +52,7 @@ def check(root, job, case):
                 r"fun\s+trace\(", r"List\s*<\s*PathResult\s*>")
         if case == "DR-018":
             require(text, r"cycle", r"visited|contains|\sin\s")
+        check_graph(Path(entry["paths"][0]), case)
     elif job == "api":
         require(text, r"package\s+register", r"fun\s+main\(", r"JDBC_URL", r"DB_PASSWORD",
                 r"DB_USER", r"register", r"dependencies", r"trace\(", r"400", r"409")

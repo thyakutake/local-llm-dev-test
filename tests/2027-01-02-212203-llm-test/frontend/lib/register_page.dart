@@ -95,7 +95,7 @@ class Edge {
 
 class RegisterPage extends StatefulWidget {
   final http.Client client;
-  final Widget Function(Map<String, dynamic> item) actions;
+  final Widget Function(Item item) actions;
 
   const RegisterPage({
     required this.client,
@@ -399,7 +399,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             );
                           },
                         ),
-                        widget.actions(item.toJson()),
+                        widget.actions(item),
                       ],
                     ),
                   ),

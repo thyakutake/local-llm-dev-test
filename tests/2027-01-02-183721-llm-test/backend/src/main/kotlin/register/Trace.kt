@@ -11,15 +11,15 @@ fun trace(start:Int, edges:List<Edge>):List<PathResult> {
         val currentEdges = edgeMap[currentId] ?: emptyList()
 
         for (edge in currentEdges) {
-            val newPath = currentPath + edge.target
-
             // 循環チェック: 現在のパスに既に含まれている場合のみ循環と判断
-            if (newPath.indexOf(edge.target) != newPath.lastIndexOf(edge.target)) {
-                results.add(PathResult(newPath, edge.mode, true))
-            } else {
-                results.add(PathResult(newPath, edge.mode, false))
-                dfs(newPath, edge.mode)
+            if (currentPath.contains(edge.target)) {
+                results.add(PathResult(currentPath + edge.target, edge.mode, true))
+                continue
             }
+
+            val newPath = currentPath + edge.target
+            results.add(PathResult(newPath, edge.mode, false))
+            dfs(newPath, edge.mode)
         }
     }
 

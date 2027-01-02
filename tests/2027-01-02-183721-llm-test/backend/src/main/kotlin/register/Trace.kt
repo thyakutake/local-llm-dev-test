@@ -13,7 +13,10 @@ fun trace(start:Int, edges:List<Edge>):List<PathResult> {
         for (edge in currentEdges) {
             // 循環チェック: 現在のパスに既に含まれている場合のみ循環と判断
             if (currentPath.contains(edge.target)) {
-                results.add(PathResult(currentPath + edge.target, edge.mode, true))
+                // 起点から直接循環する場合は、最初の1辺で探索を終了
+                if (currentPath.size == 1 && currentPath[0] == edge.target) {
+                    results.add(PathResult(currentPath + edge.target, edge.mode, true))
+                }
                 continue
             }
 

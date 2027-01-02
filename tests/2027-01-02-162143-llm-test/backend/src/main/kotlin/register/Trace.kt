@@ -19,6 +19,13 @@ fun trace(start:Int, edges:List<Edge>):List<PathResult> {
     if (edgeMap.containsKey(start)) {
         for (edge in edgeMap[start]!!) {
             val path = listOf(start, edge.target)
+
+            // 自己ループの特別処理: 最初の辺で循環が生じる場合は即座に結果を追加し、探索を終了
+            if (start == edge.target) {
+                result.add(PathResult(path, edge.mode, true))
+                continue
+            }
+
             stack.add(Pair(Pair(path, edge.target), setOf(start)))
 
             // 経路の途中を結果に追加
@@ -41,14 +48,6 @@ fun trace(start:Int, edges:List<Edge>):List<PathResult> {
             // 経路内での循環チェック
             if (currentPath.contains(nextNode)) {
                 // 循環が見つかった場合
-                val cyclePath = currentPath + nextNode
-                result.add(PathResult(cyclePath, edge.mode, true))
-                continue
-            }
-
-            // 自己ループ（startからstartへの辺）の特別処理
-            if (start == nextNode && currentNode == start) {
-                // 自己ループの場合は最初の辺で循環と判定し、探索を終了
                 val cyclePath = currentPath + nextNode
                 result.add(PathResult(cyclePath, edge.mode, true))
                 continue

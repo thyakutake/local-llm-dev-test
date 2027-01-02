@@ -52,6 +52,10 @@ fun trace(start: Int, edges: List<Edge>): List<PathResult> {
         // Continue DFS if not self-referencing
         if (edge.target != start) {
             dfs(path, mode)
+        } else {
+            // For self-referencing edges, we still need to add the cycle result
+            // But we don't continue DFS
+            results.add(PathResult(path, mode, true))
         }
     }
 

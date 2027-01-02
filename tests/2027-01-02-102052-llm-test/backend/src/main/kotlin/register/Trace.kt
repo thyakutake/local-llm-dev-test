@@ -14,7 +14,7 @@ fun trace(start:Int, edges:List<Edge>):List<PathResult> {
         val currentNode = currentPath.last()
 
         // Check for cycle
-        if (currentPath.size > 1 && visited.contains(currentNode)) {
+        if (visited.contains(currentNode)) {
             results.add(PathResult(currentPath, currentMode, true))
             return
         }

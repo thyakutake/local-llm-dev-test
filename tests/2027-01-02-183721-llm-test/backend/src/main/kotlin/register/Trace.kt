@@ -9,27 +9,25 @@ fun trace(start:Int, edges:List<Edge>):List<PathResult> {
 
     fun dfs(currentPath: List<Int>, currentMode: String?) {
         val currentId = currentPath.last()
-        if (visited.contains(currentId)) {
-            // 既に訪問済みのノードに到達した場合、循環と判断
+
+        // 循環チェック: 現在のパスに既に含まれている場合のみ循環と判断
+        if (currentPath.indexOf(currentId) != currentPath.lastIndexOf(currentId)) {
             results.add(PathResult(currentPath, currentMode, true))
             return
         }
 
-        visited.add(currentId)
         val currentEdges = edgeMap[currentId] ?: emptyList()
 
         for (edge in currentEdges) {
             val newPath = currentPath + edge.target
             // 循環が発見された場合、そのパスは追加しない
-            if (newPath.contains(edge.target)) {
+            if (newPath.indexOf(edge.target) != newPath.lastIndexOf(edge.target)) {
                 results.add(PathResult(newPath, edge.mode, true))
             } else {
                 results.add(PathResult(newPath, edge.mode, false))
                 dfs(newPath, edge.mode)
             }
         }
-
-        visited.remove(currentId)
     }
 
     // 起点から出る辺を探索
@@ -37,7 +35,7 @@ fun trace(start:Int, edges:List<Edge>):List<PathResult> {
     for (edge in startEdges) {
         val path = listOf(start, edge.target)
         // 循環が発見された場合、そのパスは追加しない
-        if (path.contains(edge.target)) {
+        if (path.indexOf(edge.target) != path.lastIndexOf(edge.target)) {
             results.add(PathResult(path, edge.mode, true))
         } else {
             results.add(PathResult(path, edge.mode, false))

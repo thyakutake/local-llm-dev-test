@@ -10,8 +10,9 @@ CREATE TABLE items (
     name VARCHAR(255) NOT NULL,
     subdomain_id INTEGER NOT NULL,
     document_url TEXT,
-    FOREIGN KEY (subdomain_id) REFERENCES subdomains(id) ON DELETE CASCADE,
-    UNIQUE (kind, name)
+    FOREIGN KEY (subdomain_id) REFERENCES subdomains(id) ON DELETE SET NULL,
+    UNIQUE (kind, name),
+    CHECK (kind IN ('type1', 'type2', 'type3', 'type4'))
 );
 
 CREATE TABLE dependencies (
@@ -19,10 +20,10 @@ CREATE TABLE dependencies (
     source_id INTEGER NOT NULL,
     target_id INTEGER NOT NULL,
     access_mode VARCHAR(10),
-    FOREIGN KEY (source_id) REFERENCES items(id) ON DELETE CASCADE,
-    FOREIGN KEY (target_id) REFERENCES items(id) ON DELETE CASCADE,
+    FOREIGN KEY (source_id) REFERENCES items(id) ON DELETE SET NULL,
+    FOREIGN KEY (target_id) REFERENCES items(id) ON DELETE SET NULL,
     UNIQUE (source_id, target_id),
-    CHECK (access_mode IN ('read', 'write', 'both') OR access_mode IS NULL)
+    CHECK (access_mode IN ('read', 'write', 'both', NULL))
 );
 
 CREATE TABLE domain_documents (
@@ -35,7 +36,7 @@ CREATE TABLE subdomain_documents (
     kind VARCHAR(50) NOT NULL,
     url TEXT NOT NULL,
     PRIMARY KEY (subdomain_id, kind),
-    FOREIGN KEY (subdomain_id) REFERENCES subdomains(id) ON DELETE CASCADE
+    FOREIGN KEY (subdomain_id) REFERENCES subdomains(id) ON DELETE SET NULL
 );
 
 -- +goose Down

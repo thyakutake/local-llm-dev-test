@@ -1,0 +1,3 @@
+apiImage: local-design-register:api
+webImage: local-design-register:web
+databaseHost: register-db

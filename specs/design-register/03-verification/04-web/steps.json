@@ -1,0 +1,54 @@
+[
+  {
+    "id": "webbasic",
+    "after": [
+      "api"
+    ],
+    "criteria": [
+      "DR-001"
+    ],
+    "paths": [
+      "frontend/lib/register_page.dart"
+    ],
+    "test": "basic_test.dart",
+    "instructions": "register_page.dart に RegisterPage を実装する。コンストラクタ RegisterPage({required http.Client client, required Widget Function(Map<String,dynamic> item) actions})。GET /api/register で初期状態を読む。POST /api/register は JSON 本文に action を含める。成功時は返った台帳全体で状態を更新する。URI は Uri.base.resolve で組み立てる。サブドメインを作成・選択し、種類を選び、名称と所属で登録・編集・削除確認を行う。項目の行に #ID 名称、編集、削除、actions(item) を表示する。設計資料URL（任意）は登録・編集で url として送信する。登録済みの項目は document_url を持つ。後続の操作は actions に委ね、他の実装ファイルは参照しない。 画面内の操作ラベルは日本語のTextを使う。所属は「#3 A」の形式のチェックボックス、種類も「画面」「バッチ」「API」「テーブル」のチェックボックスとする。登録、編集、保存、削除、取消、サブドメインのボタンを置く。名称はフォーム先頭のTextField。削除はAlertDialogの削除で確定。登録はkind=screen/batch/api/table、name、subdomain=所属ID、urlを送る。編集はidとname、subdomain、urlを送り、削除はaction=deleteItemとidを送る。",
+    "input": "所属A、空の項目一覧、種類は画面、名前は作成",
+    "operation": "登録、名称を変更に編集、削除を確認",
+    "expected": "POSTのitem操作で同じIDの名称が更新され、deleteItem後に一覧から消える"
+  },
+  {
+    "id": "weblinks",
+    "after": [
+      "webbasic"
+    ],
+    "criteria": [
+      "DR-005"
+    ],
+    "paths": [
+      "frontend/lib/document_link.dart"
+    ],
+    "test": "links_test.dart",
+    "instructions": "document_link.dart に Widget documentLink(String? url, Future<bool> Function(Uri) open) を実装する。URLがnullまたは空なら未登録を表示し、リンクを無効にする。URLがある場合は資料を開くボタンを表示し、押した時だけopenにURIを渡す。外部ブラウザの起動は呼び出し側に委ねる。",
+    "input": "URLなしの項目と、https://example.org/ledger を持つ項目",
+    "operation": "未登録表示を確認し、登録済みの資料を開く",
+    "expected": "未登録では起動せず、登録済みのURIが一度だけ渡される"
+  },
+  {
+    "id": "web",
+    "after": [
+      "webbasic",
+      "weblinks"
+    ],
+    "criteria": [
+      "DR-017"
+    ],
+    "paths": [
+      "frontend/lib/main.dart"
+    ],
+    "test": "paths_test.dart",
+    "instructions": "main.dart に main() と Widget registerApp(http.Client client, Future<bool> Function(Uri) open) を実装する。main は runApp で registerApp を起動し、実際のhttp.Clientとurl_launcherを渡す。registerApp は RegisterPage と documentLink を組み合わせる。項目の actions に資料リンクと依存関係一覧ボタンを設ける。選択したIDで GET /api/dependencies/{id} を呼び、ids、mode、cycle を持つ経路の配列を表示する。IDと名称を表示し、cycle=true の経路には循環参照と表示する。同じ応答にある通常経路も残す。空の配列と通信失敗を区別する。閉じる操作を設ける。直接依存の登録・解除は POST /api/register の edge と unlink を使う。既存ファイルの公開関数を再定義しない。 依存関係一覧と閉じるは日本語のTextボタン。通常経路に #2 伝票 の形式でIDと名称を表示する。",
+    "input": "APIのID 1から、自己参照とテーブル2への参照を同時に返す",
+    "operation": "依存関係一覧を押して内容を確認し、閉じる",
+    "expected": "循環参照の警告とテーブル2への通常経路が共に表示され、閉じると一覧に戻る"
+  }
+]

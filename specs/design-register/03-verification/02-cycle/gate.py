@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -25,6 +26,30 @@ def check_graph(source, case):
                         str(source), str(Path(__file__).with_name("TraceCheck.kt"))], check=True, timeout=75)
         subprocess.run([*java, "-cp", target + ":" + str(stdlib), "register.TraceCheckKt", case],
                        check=True, timeout=10)
+
+
+def check_web(root, job):
+    """Compile and operate widgets in a disposable copy with fixed HTTP responses."""
+    steps = Path(__file__).resolve().parents[1] / "04-web"
+    stages = json.loads((steps / "steps.json").read_text())
+    with TemporaryDirectory(dir=os.environ["TMPDIR"]) as temp:
+        web = Path(temp) / "frontend"
+        shutil.copytree(root / "frontend", web)
+        pubspec = web / "pubspec.yaml"
+        pubspec.write_text(pubspec.read_text() + "\ndev_dependencies:\n  flutter_test:\n    sdk: flutter\n")
+        tests = web / "test"
+        tests.mkdir()
+        for stage in stages:
+            name = stage["test"]
+            if Path(name).name != name:
+                raise ValueError("Invalid widget test name")
+            shutil.copyfile(steps / name, tests / name)
+            if stage["id"] == job:
+                break
+        flutter = os.environ["FLUTTER_BIN"]
+        subprocess.run([flutter, "pub", "get", "--offline"], cwd=web, check=True, timeout=60)
+        subprocess.run([flutter, "test", "--no-pub", "--reporter", "expanded"],
+                       cwd=web, check=True, timeout=100)
 
 
 def check(root, job, case):
@@ -77,9 +102,10 @@ def check(root, job, case):
             "DR-015": "subdomain", "DR-016": "unlink",
         }
         require(text, actions[case])
-    elif job == "web":
-        require(text, "runApp", "登録", "編集", "削除", "依存関係一覧", "資料を開く", "未登録",
-                "画面", "バッチ", "API", "テーブル", "循環参照")
+    elif job in ("webbasic", "weblinks", "web"):
+        if job == "web":
+            require(text, "runApp", "依存関係一覧", "循環参照")
+        check_web(root, job)
     elif job == "infra":
         chart, app = source
         require(chart, "Deployment", "Service", "readinessProbe", "register-db", "8080",

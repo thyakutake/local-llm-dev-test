@@ -4,7 +4,7 @@ data class Edge(val source:Int, val target:Int, val mode:String?=null)
 data class PathResult(val ids:List<Int>, val mode:String?, val cycle:Boolean)
 fun trace(start:Int, edges:List<Edge>):List<PathResult> {
     val result = mutableListOf<PathResult>()
-    val edgeMap = mutableMapOf<Int, List<Edge>>()
+    val edgeMap = mutableMapOf<Int, MutableList<Edge>>()
 
     for (edge in edges) {
         edgeMap.getOrPut(edge.source) { mutableListOf() }.add(edge)

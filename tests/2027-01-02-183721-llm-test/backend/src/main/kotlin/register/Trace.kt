@@ -20,8 +20,13 @@ fun trace(start:Int, edges:List<Edge>):List<PathResult> {
 
         for (edge in currentEdges) {
             val newPath = currentPath + edge.target
-            results.add(PathResult(newPath, edge.mode, false))
-            dfs(newPath, edge.mode)
+            // 循環が発見された場合、そのパスは追加しない
+            if (newPath.contains(edge.target)) {
+                results.add(PathResult(newPath, edge.mode, true))
+            } else {
+                results.add(PathResult(newPath, edge.mode, false))
+                dfs(newPath, edge.mode)
+            }
         }
 
         visited.remove(currentId)
@@ -31,8 +36,13 @@ fun trace(start:Int, edges:List<Edge>):List<PathResult> {
     val startEdges = edgeMap[start] ?: emptyList()
     for (edge in startEdges) {
         val path = listOf(start, edge.target)
-        results.add(PathResult(path, edge.mode, false))
-        dfs(path, edge.mode)
+        // 循環が発見された場合、そのパスは追加しない
+        if (path.contains(edge.target)) {
+            results.add(PathResult(path, edge.mode, true))
+        } else {
+            results.add(PathResult(path, edge.mode, false))
+            dfs(path, edge.mode)
+        }
     }
 
     // 結果を返す前に、起点単体のパスは除外する
